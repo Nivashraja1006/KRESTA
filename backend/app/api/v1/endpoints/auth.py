@@ -9,10 +9,29 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import verify_password, get_password_hash, create_access_token, create_refresh_token, decode_token
 from app.models import User, Role, Customer
-from app.schemas.user import UserCreate, UserResponse, Token, LoginRequest, PasswordResetRequest, UserUpdate
+from app.schemas.user import (
+    UserCreate, UserResponse, Token, LoginRequest, DemoLoginRequest,
+    PasswordResetRequest, UserUpdate,
+)
 from app.api.deps import get_current_active_user, log_audit_event
 
 router = APIRouter()
+
+DEMO_LOGIN_EMAILS = {
+    "admin": "admin@restaurantiq.com",
+    "owner": "owner@restaurantiq.com",
+    "customer": "customer@restaurantiq.com",
+}
+
+
+def _create_token_response(user: User) -> dict:
+    role_name = user.role.name if user.role else "staff"
+    return {
+        "access_token": create_access_token(user.id, role=role_name),
+        "refresh_token": create_refresh_token(user.id, role=role_name),
+        "token_type": "bearer",
+        "user": user,
+    }
 
 
 @router.post("/register", response_model=UserResponse)
@@ -70,18 +89,37 @@ def login(
     if not user.is_active:
         raise HTTPException(status_code=400, detail="User account is deactivated.")
 
-    role_name = user.role.name if user.role else "staff"
-    access_token = create_access_token(user.id, role=role_name)
-    refresh_token = create_refresh_token(user.id, role=role_name)
-
     log_audit_event(db, user.id, "LOGIN", "Auth", str(user.id), f"Successful login for {user.email}")
 
-    return {
-        "access_token": access_token,
-        "refresh_token": refresh_token,
-        "token_type": "bearer",
-        "user": user
-    }
+    return _create_token_response(user)
+
+
+@router.post("/demo-login", response_model=Token)
+def demo_login(
+    login_data: DemoLoginRequest,
+    db: Session = Depends(get_db),
+) -> Any:
+    """Log in to a seeded demo account without exposing its password to the frontend."""
+    if not settings.demo_login_allowed:
+        raise HTTPException(status_code=404, detail="Demo login is not enabled.")
+    if not settings.DEMO_USER_PASSWORD:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Demo login is not configured on the server.",
+        )
+
+    email = DEMO_LOGIN_EMAILS[login_data.role]
+    user = db.query(User).filter(func.lower(User.email) == email).first()
+    if not user or not verify_password(settings.DEMO_USER_PASSWORD, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Demo accounts are not initialized. Check the server configuration and database.",
+        )
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="This demo account is inactive.")
+
+    log_audit_event(db, user.id, "DEMO_LOGIN", "Auth", str(user.id))
+    return _create_token_response(user)
 
 
 @router.post("/login/oauth", response_model=Token)
@@ -103,18 +141,9 @@ def login_oauth(
     if not user.is_active:
         raise HTTPException(status_code=400, detail="User account is deactivated.")
 
-    role_name = user.role.name if user.role else "staff"
-    access_token = create_access_token(user.id, role=role_name)
-    refresh_token = create_refresh_token(user.id, role=role_name)
-
     log_audit_event(db, user.id, "LOGIN", "Auth", str(user.id), f"Successful login for {user.email}")
 
-    return {
-        "access_token": access_token,
-        "refresh_token": refresh_token,
-        "token_type": "bearer",
-        "user": user
-    }
+    return _create_token_response(user)
 
 
 @router.post("/refresh", response_model=Token)
@@ -239,4 +268,3 @@ def register_customer(user_in: UserCreate, db: Session = Depends(get_db)) -> Any
         "token_type": "bearer",
         "user": new_user
     }
-

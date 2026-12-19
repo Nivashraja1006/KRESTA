@@ -38,9 +38,10 @@ Deploy the frontend and backend as separate services. The repository includes a 
 2. Create a managed PostgreSQL database and set `DATABASE_URL` to its private/internal connection URL.
 3. Set `BACKEND_CORS_ORIGINS` to a JSON array containing the exact Vercel origin, such as `["https://<project>.vercel.app"]`.
 4. The blueprint generates `SECRET_KEY`. Keep it and `DATABASE_URL` in Render's secret environment settings.
-5. Keep `AUTO_SEED=false` in production unless you intentionally want sample restaurant data. Demo accounts are created only when `AUTO_SEED=true` and `DEMO_USER_PASSWORD` is configured; use a unique non-production password.
+5. Set `DATABASE_URL` to a persistent managed PostgreSQL database. The Render web service's local filesystem is ephemeral; if `DATABASE_URL` is missing, the app's SQLite default and any demo accounts stored there are not durable across service replacements.
+6. Keep `AUTO_SEED=false` and `DEMO_LOGIN_ENABLED=false` in production. Demo login requires both `DEBUG=true` and explicit opt-in, and is intended only for local development.
 
-The backend reads `SECRET_KEY`, `DATABASE_URL`, and `BACKEND_CORS_ORIGINS`. Optional settings include `AUTO_SEED`, `DEMO_USER_PASSWORD`, `AI_PROVIDER`, `OPENAI_API_KEY`, and `ANTHROPIC_API_KEY`. The frontend reads `VITE_API_URL` at build time. Never commit populated `.env` files or service credentials.
+The backend reads `SECRET_KEY`, `DATABASE_URL`, and `BACKEND_CORS_ORIGINS`. Optional settings include `AUTO_SEED`, `DEBUG`, `DEMO_LOGIN_ENABLED`, `DEMO_USER_PASSWORD`, `AI_PROVIDER`, `OPENAI_API_KEY`, and `ANTHROPIC_API_KEY`. Set `VITE_API_URL` in Vercel to the Render origin `https://kresta-c76i.onrender.com` (no `/api/v1` suffix); the frontend adds the API prefix. Never commit populated `.env` files or service credentials.
 
 ## 3. Production Security Checklist
 

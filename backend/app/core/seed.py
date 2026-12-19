@@ -101,6 +101,30 @@ def _ensure_demo_users(db: Session, restaurant_id: int | None, branch_id: int | 
     db.flush()
 
 
+def ensure_demo_accounts(db: Session) -> None:
+    """Idempotently provision demo users against an existing restaurant."""
+    if not settings.DEMO_USER_PASSWORD:
+        raise RuntimeError("DEMO_USER_PASSWORD must be configured to enable demo login.")
+
+    restaurant = db.query(Restaurant).first()
+    if not restaurant:
+        raise RuntimeError(
+            "A restaurant must exist in the configured database before demo accounts can be created."
+        )
+
+    branch = (
+        db.query(Branch)
+        .filter(Branch.restaurant_id == restaurant.id)
+        .first()
+    )
+    _ensure_demo_users(
+        db,
+        restaurant.id,
+        branch.id if branch else None,
+    )
+    db.commit()
+
+
 def seed_database(db: Session = None, force: bool = False) -> None:
     """Generate deterministic, realistic development seed data (1,000+ orders, recipes, inventory)."""
     close_at_end = False

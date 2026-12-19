@@ -1,7 +1,6 @@
 import os
 from pathlib import Path
-from typing import List, Union
-from pydantic import AnyHttpUrl, validator
+from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,6 +8,7 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "RestaurantIQ"
     API_V1_STR: str = "/api/v1"
     VERSION: str = "1.0.0"
+    DEBUG: bool = False
     
     # Security
     SECRET_KEY: str
@@ -42,7 +42,12 @@ class Settings(BaseSettings):
     
     # Demo Seed Mode
     AUTO_SEED: bool = os.getenv("AUTO_SEED", "True").lower() in ("true", "1", "yes")
+    DEMO_LOGIN_ENABLED: bool = False
     DEMO_USER_PASSWORD: str = os.getenv("DEMO_USER_PASSWORD", "")
+
+    @property
+    def demo_login_allowed(self) -> bool:
+        return self.DEBUG and self.DEMO_LOGIN_ENABLED
 
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parents[3] / ".env",

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional, List
+from typing import Literal, Optional, List
 from pydantic import BaseModel, EmailStr, Field
 
 
@@ -66,6 +66,10 @@ class UserResponse(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
+
+
+class DemoLoginRequest(BaseModel):
+    role: Literal["admin", "owner", "customer"]
 
 
 class Token(BaseModel):

@@ -2,11 +2,14 @@ import pytest
 import secrets
 from fastapi.testclient import TestClient
 from app.main import app
-from app.core.database import SessionLocal
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+from app.core.database import Base, SessionLocal
 from app.core.init_db import init_db
 from app.core.security import get_password_hash
-from app.core.seed import seed_database
-from app.models import User
+from app.core.seed import ensure_demo_accounts, seed_database
+from app.models import Restaurant, User
 
 from app.core.config import settings
 
@@ -70,6 +73,115 @@ def test_demo_role_credentials(client, email, password, role_name):
 
     assert response.status_code == 200
     assert response.json()["user"]["role"]["name"] == role_name
+
+
+@pytest.mark.parametrize(
+    ("demo_role", "email", "role_name", "is_superuser"),
+    [
+        ("admin", "admin@restaurantiq.com", "super_admin", True),
+        ("owner", "owner@restaurantiq.com", "owner", False),
+        ("customer", "customer@restaurantiq.com", "customer", False),
+    ],
+)
+def test_demo_login_issues_role_scoped_session(client, demo_role, email, role_name, is_superuser):
+    previous_setting = settings.DEMO_LOGIN_ENABLED
+    previous_debug = settings.DEBUG
+    settings.DEMO_LOGIN_ENABLED = True
+    settings.DEBUG = True
+    try:
+        response = client.post("/api/v1/auth/demo-login", json={"role": demo_role})
+        assert response.status_code == 200
+        result = response.json()
+        assert result["user"]["email"] == email
+        assert result["user"]["role"]["name"] == role_name
+        assert result["user"]["is_superuser"] is is_superuser
+        assert result["access_token"]
+        assert result["refresh_token"]
+
+        refresh_response = client.post(
+            "/api/v1/auth/refresh",
+            params={"refresh_token": result["refresh_token"]},
+        )
+        assert refresh_response.status_code == 200
+        assert refresh_response.json()["user"]["role"]["name"] == role_name
+
+        me_response = client.get(
+            "/api/v1/auth/me",
+            headers={"Authorization": f"Bearer {result['access_token']}"},
+        )
+        assert me_response.status_code == 200
+        assert me_response.json()["role"]["name"] == role_name
+
+        users_response = client.get(
+            "/api/v1/users/",
+            headers={"Authorization": f"Bearer {result['access_token']}"},
+        )
+        assert users_response.status_code == (403 if demo_role == "customer" else 200)
+    finally:
+        settings.DEMO_LOGIN_ENABLED = previous_setting
+        settings.DEBUG = previous_debug
+
+
+def test_demo_login_is_disabled_by_default(client):
+    previous_setting = settings.DEMO_LOGIN_ENABLED
+    previous_debug = settings.DEBUG
+    settings.DEMO_LOGIN_ENABLED = False
+    try:
+        response = client.post("/api/v1/auth/demo-login", json={"role": "admin"})
+        assert response.status_code == 404
+    finally:
+        settings.DEMO_LOGIN_ENABLED = previous_setting
+        settings.DEBUG = previous_debug
+
+
+def test_demo_login_stays_disabled_outside_debug_mode(client):
+    previous_setting = settings.DEMO_LOGIN_ENABLED
+    previous_debug = settings.DEBUG
+    settings.DEMO_LOGIN_ENABLED = True
+    settings.DEBUG = False
+    try:
+        response = client.post("/api/v1/auth/demo-login", json={"role": "admin"})
+        assert response.status_code == 404
+    finally:
+        settings.DEMO_LOGIN_ENABLED = previous_setting
+        settings.DEBUG = previous_debug
+
+
+def test_demo_accounts_are_repeatably_created_for_existing_database():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(bind=engine)
+    test_session = sessionmaker(bind=engine)()
+    try:
+        test_session.add(Restaurant(name="Demo Test Restaurant"))
+        test_session.commit()
+
+        ensure_demo_accounts(test_session)
+        ensure_demo_accounts(test_session)
+
+        demo_users = (
+            test_session.query(User)
+            .filter(User.email.in_([
+                "admin@restaurantiq.com",
+                "owner@restaurantiq.com",
+                "customer@restaurantiq.com",
+            ]))
+            .all()
+        )
+        assert len(demo_users) == 3
+        by_email = {user.email: user for user in demo_users}
+        assert by_email["admin@restaurantiq.com"].role.name == "super_admin"
+        assert by_email["admin@restaurantiq.com"].is_superuser is True
+        assert by_email["owner@restaurantiq.com"].role.name == "owner"
+        assert by_email["owner@restaurantiq.com"].is_superuser is False
+        assert by_email["customer@restaurantiq.com"].role.name == "customer"
+        assert by_email["customer@restaurantiq.com"].is_superuser is False
+    finally:
+        test_session.close()
+        engine.dispose()
 
 
 def test_login_email_is_case_insensitive(client):

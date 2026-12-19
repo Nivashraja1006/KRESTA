@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/common/Button';
 
 export const LoginPage: React.FC = () => {
-  const { login } = useAuth();
+  const { login, demoLogin } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState<string>('owner@restaurantiq.com');
@@ -14,11 +14,17 @@ export const LoginPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
 
-  const submitLogin = async (loginEmail: string, loginPassword: string) => {
+  const submitLogin = async (
+    loginEmail: string,
+    loginPassword: string,
+    demoRole?: 'admin' | 'owner' | 'customer'
+  ) => {
     setIsLoading(true);
     setErrorMessage('');
     try {
-      const loggedUser = await login(loginEmail, loginPassword);
+      const loggedUser = demoRole
+        ? await demoLogin(demoRole)
+        : await login(loginEmail, loginPassword);
       if (loggedUser?.role?.name === 'customer') {
         navigate('/order');
       } else {
@@ -59,6 +65,17 @@ export const LoginPage: React.FC = () => {
   const handleRoleSelect = (roleEmail: string) => {
     setEmail(roleEmail);
     setPassword('');
+  };
+
+  const handleDemoLogin = (role: 'admin' | 'owner' | 'customer') => {
+    const roleEmails = {
+      admin: 'admin@restaurantiq.com',
+      owner: 'owner@restaurantiq.com',
+      customer: 'customer@restaurantiq.com',
+    };
+    setEmail(roleEmails[role]);
+    setPassword('');
+    void submitLogin(roleEmails[role], '', role);
   };
 
   return (
@@ -139,21 +156,43 @@ export const LoginPage: React.FC = () => {
             </Button>
           </form>
 
-          {/* Role email shortcuts; passwords are configured on the server. */}
+          {/* Demo roles sign in through the server-side demo flow. */}
           <div className="mt-6 pt-6 border-t border-slate-800">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
               <UserCheck size={14} className="text-brand-400" />
-              <span>Demo Role Email Shortcuts</span>
+              <span>One-Click Demo Login</span>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="grid grid-cols-3 gap-2 text-xs">
               <button
                 type="button"
                 disabled={isLoading}
-                onClick={() => handleRoleSelect('owner@restaurantiq.com')}
+                onClick={() => handleDemoLogin('admin')}
+                className="p-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 text-left font-medium transition-all"
+              >
+                🛡️ Admin
+              </button>
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => handleDemoLogin('owner')}
                 className="p-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-left font-medium transition-all"
               >
                 👑 Owner
               </button>
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => handleDemoLogin('customer')}
+                className="p-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-left font-medium transition-all"
+              >
+                🍽️ Customer
+              </button>
+            </div>
+
+            <div className="mt-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Email shortcuts (password required)
+            </div>
+            <div className="grid grid-cols-3 gap-2 mt-2 text-xs">
               <button
                 type="button"
                 disabled={isLoading}
@@ -177,24 +216,6 @@ export const LoginPage: React.FC = () => {
                 className="p-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-left font-medium transition-all"
               >
                 🛎️ Staff
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-2 mt-2">
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={() => handleRoleSelect('customer@restaurantiq.com')}
-                className="p-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-left font-medium text-xs transition-all flex items-center gap-1.5"
-              >
-                <span>🍽️ Customer (Elena)</span>
-              </button>
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={() => handleRoleSelect('admin@restaurantiq.com')}
-                className="p-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 text-left font-medium text-xs transition-all flex items-center gap-1.5"
-              >
-                <span>🛡️ Super Admin</span>
               </button>
             </div>
 

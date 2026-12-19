@@ -8,97 +8,97 @@ export const HeroSection: React.FC = () => {
 
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden bg-[#05070d]">
-      {/* 1. Full-Bleed Royal Biryani Background — COMPLETELY STATIONARY: No movement, zooming, panning, or parallax */}
+      {/* 1. Full-Bleed Continuous Royal Biryani Background — One Continuous, Sharp Image */}
       <div
-        className="absolute inset-0 w-full h-full bg-cover bg-center lg:bg-[center_right] filter brightness-[0.88] contrast-[1.05] pointer-events-none"
+        className="absolute inset-0 w-full h-full bg-cover bg-[center_right_35%] lg:bg-[center_right] filter brightness-[0.92] contrast-[1.04] pointer-events-none"
         style={{
           backgroundImage: `url('/kresta-hero-biryani-split.jpg')`,
         }}
       />
 
-      {/* 2. Carefully Balanced Dark Overlays for Text Legibility while Biryani stays Bright & Dominant */}
-      {/* Left text shadow gradient on desktop */}
-      <div className="absolute inset-y-0 left-0 w-full lg:w-[62%] bg-gradient-to-r from-[#05070d] via-[#05070d]/85 to-transparent pointer-events-none z-10" />
-      {/* Mobile darkening radial overlay */}
-      <div className="lg:hidden absolute inset-0 bg-[#05070d]/65 backdrop-blur-[1px] pointer-events-none z-10" />
+      {/* 2. Seamless Gradient Overlays for High Text Contrast with Crisp Continuous Food Presentation */}
+      {/* Smooth left text shadow gradient — no hard stops, dividing lines, or central dark patches */}
+      <div className="absolute inset-y-0 left-0 w-full lg:w-[52%] bg-gradient-to-r from-[#05070d] via-[#05070d]/75 to-transparent pointer-events-none z-10" />
+      {/* Mobile gentle darkening overlay — crisp photography without blur */}
+      <div className="lg:hidden absolute inset-0 bg-gradient-to-b from-[#05070d]/85 via-[#05070d]/45 to-[#05070d]/90 pointer-events-none z-10" />
       {/* Top navbar blend gradient */}
-      <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-[#05070d]/95 via-[#05070d]/50 to-transparent pointer-events-none z-10" />
+      <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-[#05070d]/90 via-[#05070d]/40 to-transparent pointer-events-none z-10" />
       {/* Bottom section blend gradient */}
-      <div className="absolute bottom-0 inset-x-0 h-36 bg-gradient-to-t from-[#05070d] via-[#05070d]/70 to-transparent pointer-events-none z-10" />
+      <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#05070d] via-[#05070d]/60 to-transparent pointer-events-none z-10" />
 
-      {/* 3. ONLY REALISTIC STEAM RISING GENTLY FROM THE HOT BIRYANI (NO other food or particle animations) */}
+      {/* 3. REALISTIC STEAM RISING GENTLY FROM THE BIRYANI RICE (Smooth, Looping, Low CPU) */}
       {!shouldReduceMotion && (
         <div className="absolute inset-0 pointer-events-none z-15 overflow-hidden">
-          {/* Wisp 1 — Core Plume rising from the center surface of the biryani */}
+          {/* Steam Wisp 1 — Main plume directly rising from the center of the biryani handi */}
           <motion.div
             animate={{
-              y: [15, -75, -165],
-              x: [0, 10, -8, 2],
-              opacity: [0, 0.38, 0.2, 0],
-              scaleX: [0.85, 1.25, 1.65],
-              scaleY: [0.85, 1.35, 1.8],
+              y: [10, -70, -155],
+              x: [0, 8, -6, 2],
+              opacity: [0, 0.28, 0.14, 0],
+              scaleX: [0.8, 1.2, 1.6],
+              scaleY: [0.8, 1.3, 1.75],
             }}
             transition={{
-              duration: 7.4,
+              duration: 7.2,
               repeat: Infinity,
               ease: 'easeInOut',
               delay: 0,
             }}
-            className="absolute bottom-[38%] right-[23%] lg:right-[26%] w-28 sm:w-36 h-60 sm:h-72 bg-gradient-to-t from-slate-200/25 via-slate-100/12 to-transparent rounded-full filter blur-2xl sm:blur-3xl"
+            className="absolute bottom-[44%] right-[22%] sm:right-[24%] lg:right-[26%] w-24 sm:w-32 h-52 sm:h-64 bg-gradient-to-t from-slate-200/22 via-slate-100/10 to-transparent rounded-full filter blur-2xl sm:blur-3xl"
           />
 
-          {/* Wisp 2 — Left curl rising softly from the left crest of the rice */}
+          {/* Steam Wisp 2 — Left curl rising softly from the spiced rice */}
           <motion.div
             animate={{
-              y: [18, -85, -180],
-              x: [0, -12, 6, -2],
-              opacity: [0, 0.34, 0.16, 0],
-              scaleX: [0.8, 1.2, 1.55],
-              scaleY: [0.85, 1.4, 1.85],
-            }}
-            transition={{
-              duration: 8.2,
-              repeat: Infinity,
-              ease: 'easeInOut',
-              delay: 2.2,
-            }}
-            className="absolute bottom-[40%] right-[28%] lg:right-[31%] w-24 sm:w-32 h-56 sm:h-68 bg-gradient-to-t from-slate-200/22 via-slate-100/10 to-transparent rounded-full filter blur-2xl sm:blur-3xl"
-          />
-
-          {/* Wisp 3 — Right curl rising gently from the right crest of the rice */}
-          <motion.div
-            animate={{
-              y: [20, -68, -150],
-              x: [0, 14, -8, 3],
-              opacity: [0, 0.3, 0.14, 0],
+              y: [12, -80, -170],
+              x: [0, -10, 5, -2],
+              opacity: [0, 0.24, 0.12, 0],
               scaleX: [0.75, 1.15, 1.5],
-              scaleY: [0.8, 1.25, 1.65],
+              scaleY: [0.8, 1.35, 1.8],
             }}
             transition={{
-              duration: 7.0,
+              duration: 8.0,
               repeat: Infinity,
               ease: 'easeInOut',
-              delay: 4.5,
+              delay: 2.0,
             }}
-            className="absolute bottom-[39%] right-[17%] lg:right-[20%] w-22 sm:w-28 h-52 sm:h-64 bg-gradient-to-t from-slate-200/20 via-slate-100/08 to-transparent rounded-full filter blur-2xl sm:blur-3xl"
+            className="absolute bottom-[45%] right-[26%] sm:right-[28%] lg:right-[30%] w-20 sm:w-28 h-48 sm:h-60 bg-gradient-to-t from-slate-200/18 via-slate-100/08 to-transparent rounded-full filter blur-2xl sm:blur-3xl"
           />
 
-          {/* Wisp 4 — Delicate atmospheric vapor drifting slowly upward */}
+          {/* Steam Wisp 3 — Right gentle vapor dispersing into the atmosphere */}
           <motion.div
             animate={{
-              y: [22, -60, -135],
-              x: [0, -6, 8, 0],
-              opacity: [0, 0.24, 0.1, 0],
-              scaleX: [0.85, 1.2, 1.5],
-              scaleY: [0.85, 1.3, 1.6],
+              y: [14, -65, -140],
+              x: [0, 12, -6, 2],
+              opacity: [0, 0.22, 0.10, 0],
+              scaleX: [0.7, 1.1, 1.45],
+              scaleY: [0.75, 1.2, 1.6],
             }}
             transition={{
-              duration: 9.0,
+              duration: 6.8,
               repeat: Infinity,
               ease: 'easeInOut',
-              delay: 1.2,
+              delay: 4.2,
             }}
-            className="absolute bottom-[41%] right-[25%] lg:right-[28%] w-32 sm:w-40 h-48 sm:h-60 bg-gradient-to-t from-white/18 via-slate-200/08 to-transparent rounded-full filter blur-3xl"
+            className="absolute bottom-[44%] right-[18%] sm:right-[20%] lg:right-[22%] w-20 sm:w-26 h-44 sm:h-56 bg-gradient-to-t from-slate-200/16 via-slate-100/06 to-transparent rounded-full filter blur-2xl sm:blur-3xl"
+          />
+
+          {/* Steam Wisp 4 — Delicate atmospheric drift */}
+          <motion.div
+            animate={{
+              y: [16, -55, -125],
+              x: [0, -5, 6, 0],
+              opacity: [0, 0.18, 0.08, 0],
+              scaleX: [0.8, 1.15, 1.45],
+              scaleY: [0.8, 1.25, 1.55],
+            }}
+            transition={{
+              duration: 8.8,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: 1.0,
+            }}
+            className="absolute bottom-[46%] right-[23%] sm:right-[25%] lg:right-[27%] w-28 sm:w-36 h-40 sm:h-52 bg-gradient-to-t from-white/14 via-slate-200/06 to-transparent rounded-full filter blur-3xl"
           />
         </div>
       )}

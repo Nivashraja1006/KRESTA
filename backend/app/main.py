@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
 from app.core.database import SessionLocal, engine, Base
 from app.core.init_db import init_db
-from app.core.seed import seed_database
+from app.core.seed import ensure_demo_accounts, seed_database
 from app.core.websocket_manager import ws_manager
 from app.api.v1.api import api_router
 
@@ -26,8 +26,8 @@ async def lifespan(app: FastAPI):
         init_db(db)
         if settings.AUTO_SEED:
             seed_database(db, force=False)
-    except Exception as e:
-        logger.error(f"Error during database startup initialization: {e}")
+        if settings.demo_login_allowed:
+            ensure_demo_accounts(db)
     finally:
         db.close()
     yield

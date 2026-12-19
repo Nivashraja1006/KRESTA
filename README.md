@@ -108,9 +108,10 @@ cd KRESTA
 ```bash
 cp .env.example .env
 ```
-Before starting the backend, set a unique random `SECRET_KEY` in `.env`. To
-create seeded demo accounts locally, also set a strong `DEMO_USER_PASSWORD`.
-Keep `.env` private and never commit it.
+Before starting the backend, set a unique random `SECRET_KEY` in `.env`. For
+local one-click demo login, set `DEBUG=True`, `DEMO_LOGIN_ENABLED=True`, and a
+strong private `DEMO_USER_PASSWORD`. Demo login is accepted only in debug mode;
+keep it disabled in production. Keep `.env` private and never commit it.
 
 ### Step 3: Backend Setup
 ```bash
@@ -150,10 +151,13 @@ Platform UI will be live at: [http://localhost:5173](http://localhost:5173)
 
 ## 6. Demo Accounts
 
-Demo accounts are created only when automatic seeding is enabled and the private
-`DEMO_USER_PASSWORD` environment variable is set. All seeded demo roles share
-that configured value. Set a unique, strong password in your local `.env` file;
-the login shortcuts fill the account email only and never include a password.
+The Admin, Owner, and Customer buttons use the server-side one-click demo-login
+flow when `DEBUG=True`, `DEMO_LOGIN_ENABLED=True`, and the private
+`DEMO_USER_PASSWORD` is configured. Startup creates or repairs demo accounts
+using the normal user model and password hash. The frontend never exposes or
+submits that password. Manager, Chef, and Staff are email shortcuts for regular
+password login. Demo login is disabled outside debug mode and must remain off
+in production.
 
 ---
 

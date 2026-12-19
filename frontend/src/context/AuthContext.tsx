@@ -8,6 +8,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<User>;
+  demoLogin: (role: 'admin' | 'owner' | 'customer') => Promise<User>;
   registerCustomer: (payload: { email: string; password: string; full_name: string; phone?: string }) => Promise<User>;
   logout: () => void;
   refreshUser: () => Promise<void>;
@@ -48,6 +49,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('restaurantiq_token', access_token);
       localStorage.setItem('restaurantiq_user', JSON.stringify(loggedUser));
 
+      setToken(access_token);
+      setUser(loggedUser);
+      return loggedUser;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const demoLogin = async (role: 'admin' | 'owner' | 'customer'): Promise<User> => {
+    setIsLoading(true);
+    try {
+      const response = await apiClient.post<AuthTokens>('/auth/demo-login', { role });
+      const { access_token, user: loggedUser } = response.data;
+
+      localStorage.setItem('restaurantiq_token', access_token);
+      localStorage.setItem('restaurantiq_user', JSON.stringify(loggedUser));
       setToken(access_token);
       setUser(loggedUser);
       return loggedUser;
@@ -111,6 +128,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated: !!token && !!user,
         isLoading,
         login,
+        demoLogin,
         registerCustomer,
         logout,
         refreshUser,
